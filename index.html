@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Wi-Fi Is Down</title>
+<meta name="claude:search" content="An interactive beginner networking lesson hosted by a hologram AI guide named TESSERA. Learners type real networking commands like hostname, ip route, ping, nslookup and traceroute in a browser terminal while a live network map lights up green or red, tracing why a school library cannot reach its attendance site. Mission cards with character briefings and hints sit beside it, and a host mode runs each phase of a teacher workshop. Navy and cyan, like a classroom escape room.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1020);--ink:light-dark(#141826,#eef1f8);--mute:light-dark(#5a6278,#a9b2c7);--m:#23305e;--m2:light-dark(#e9edf8,#141a33);--line:light-dark(#d6dcec,#283152);--ok:#1f8a4c;--acc:#f2b632;--cy:#5ff3ff;--term:#0a0d18}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+button{font:600 15px Inter,sans-serif;min-height:44px;border-radius:10px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+code{font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.loc{animation:glow 1.6s ease-in-out infinite alternate}.loc:nth-child(2n){animation-delay:.5s}.loc:nth-child(3n){animation-delay:1s}
+@keyframes glow{from{opacity:.55}to{opacity:1}}
+.talking .loc{animation-duration:.35s}.halo{animation:spin 12s linear infinite}
+@keyframes spin{to{stroke-dashoffset:-232}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<style>
+header{background:var(--m);color:#fff;padding:22px 16px 26px}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:16px 34px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:16px;align-items:center;flex:1 1 520px}
+.brand img{width:104px;height:104px;flex:none;border-radius:50%;border:3px solid #5ff3ff;box-shadow:0 0 18px #5ff3ff88}
+header h1{font-size:clamp(30px,4.6vw,48px);font-weight:800}
+header p{margin:8px 0 0;max-width:62ch;color:#dbe3f7}
+.hbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hbtn button{background:#fff;color:var(--m);border:0;padding:0 16px}
+.hbtn button.alt{background:#ffffff22;color:#fff}
+.prog{min-width:200px;flex:0 1 280px}
+.prog b{font:800 34px Archivo,sans-serif}
+.bar{height:10px;background:#ffffff33;border-radius:9px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+</style>
+<header><div class="in">
+  <div class="brand">
+    <img src="img/tessera.jpg" alt="TESSERA">
+    <div>
+      <h1>The Wi-Fi Is Down</h1>
+      <p>A case hosted by TESSERA, your school’s AI assistant. The library can’t reach the attendance site, attendance is due in fifteen minutes, and everyone blames the Wi-Fi. Trace the data one link at a time. You’re the human variable.</p>
+      <div class="hbtn"><button id="introBtn" type="button">Watch TESSERA’s briefing</button><button class="alt" id="hostBtn" type="button">Host mode</button></div>
+    </div>
+  </div>
+  <div class="prog"><b id="pnum">0 / 9</b> missions solved<div class="bar"><i id="pbar"></i></div></div>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:22px 16px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.lc{position:sticky;top:12px;display:grid;gap:12px}
+.term{background:var(--term);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #0003}
+.map{background:var(--term);border-radius:16px;padding:10px 12px 6px;box-shadow:0 10px 30px #0003}
+.map h3{color:#c7cde0;font:600 13px Inter,sans-serif;margin:0 0 2px;display:flex;justify-content:space-between}
+.map h3 span{color:#8f9bbd;font-weight:400}.map h3 i{font-style:normal;font-weight:600}
+.map svg{width:100%;height:auto;display:block}
+.nd rect{fill:#141a33;stroke:#3a4670;stroke-width:1.5;transition:stroke .3s,fill .3s}
+.nd.ok rect{stroke:#3ddc84;fill:#0f2a22}.nd.bad rect{stroke:#ff6b6b;fill:#2e1418}
+.nd text{font:600 12px Inter,sans-serif;fill:#e3e7f0;text-anchor:middle}.nd .ip{font:500 11px "JetBrains Mono",monospace;fill:#7fe3ff}
+.ed{stroke:#3a4670;stroke-width:3;transition:stroke .3s}.ed.ok{stroke:#3ddc84}.ed.bad{stroke:#ff6b6b}.ed.ghost{stroke-dasharray:6 6}.ed.off{opacity:.2}.nd.off{opacity:.35}.ed.test{stroke:#5ff3ff}.nd.test rect{stroke:#5ff3ff}
+#pk{fill:#5ff3ff;filter:drop-shadow(0 0 6px #5ff3ff)}
+@media(max-width:900px){.lc{position:static}}
+.tbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#161b2c;color:#c7cde0;font-size:13px}
+.tbar span{width:12px;height:12px;border-radius:50%;background:#e0615a}.tbar span+span{background:#e8b84a}.tbar span+span+span{background:#5fbf6a}
+.tbar em{font-style:normal;margin-left:8px;flex:1}
+.tbar button{min-height:32px;padding:0 12px;background:#262d45;color:#eef1f8;border:0;font-size:13px}
+#out{height:min(42vh,380px);overflow-y:auto;padding:14px 16px;font:14.5px/1.5 "JetBrains Mono",monospace;color:#e3e7f0;white-space:pre-wrap;word-break:break-word;cursor:text}
+#out .p{color:#7fd88f}#out .p b{color:#8fb8ff;font-weight:400}#out .e{color:#ff8f8f}#out .d{color:#8fb8ff;font-weight:700}#out .h{color:#f2b632}
+.line{display:flex}.line input{flex:1;background:none;border:0;color:#fff;font:inherit;outline:none;padding:0;caret-color:#f2b632}
+</style>
+<main>
+<div class="lc"><section class="map" aria-label="Network map"><h3>Network map <span><i style="color:#8f9bbd">gray</i> untested · <i style="color:#5ff3ff">cyan</i> testing · <i style="color:#3ddc84">green</i> passed · <i style="color:#ff6b6b">red</i> failed</span></h3>
+<svg viewBox="0 0 720 250" role="img" aria-label="Network map: library laptop, Wi-Fi access point, gateway router, internet, core router, attendance site and two DNS servers on the local network">
+<line class="ed" id="e-ap" x1="60" y1="110" x2="185" y2="110"/><line class="ed" id="e-gw" x1="185" y1="110" x2="310" y2="110"/><line class="ed" id="e-inet" x1="310" y1="110" x2="480" y2="40"/><line class="ed" id="e-core" x1="310" y1="110" x2="480" y2="110"/><line class="ed" id="e-att" x1="480" y1="110" x2="640" y2="110"/><line class="ed" id="e-dns" x1="185" y1="110" x2="250" y2="205"/><line class="ed ghost" id="e-ghost" x1="185" y1="110" x2="90" y2="205"/>
+<g class="nd" id="n-laptop"><rect x="5" y="88" width="110" height="44" rx="10"/><text x="60" y="106">Library laptop</text><text class="ip" x="60" y="123" id="ip-laptop">?.?.?.?</text></g>
+<g class="nd" id="n-ap"><rect x="135" y="88" width="100" height="44" rx="10"/><text x="185" y="106">Wi-Fi access</text><text class="ip" x="185" y="123">point</text></g>
+<g class="nd" id="n-gw"><rect x="255" y="88" width="110" height="44" rx="10"/><text x="310" y="106">Gateway router</text><text class="ip" x="310" y="123" id="ip-gw">?.?.?.?</text></g>
+<g class="nd" id="n-inet"><rect x="425" y="18" width="110" height="44" rx="10"/><text x="480" y="36">Internet</text><text class="ip" x="480" y="53" id="ip-inet">?.?.?.?</text></g>
+<g class="nd" id="n-core"><rect x="425" y="88" width="110" height="44" rx="10"/><text x="480" y="106">Core router</text><text class="ip" x="480" y="123" id="ip-core">?.?.?.?</text></g>
+<g class="nd" id="n-att"><rect x="580" y="88" width="125" height="44" rx="10"/><text x="642" y="106">Attendance site</text><text class="ip" x="642" y="123" id="ip-att">?.?.?.?</text></g>
+<g class="nd" id="n-dns"><rect x="195" y="183" width="110" height="44" rx="10"/><text x="250" y="201">DNS (documented)</text><text class="ip" x="250" y="218" id="ip-dns">?.?.?.?</text></g>
+<g class="nd" id="n-ghost"><rect x="35" y="183" width="110" height="44" rx="10"/><text x="90" y="201">DNS in config</text><text class="ip" x="90" y="218" id="ip-ghost">?.?.?.?</text></g>
+<text x="360" y="240" style="font:500 11px Inter,sans-serif;fill:#8f9bbd" text-anchor="middle">Both DNS addresses are on the library’s local network (10.20.4.x), so they don’t go through the gateway.</text>
+<circle id="pk" r="7" cx="-20" cy="-20"/></svg></section>
+<section class="term" aria-label="Linux terminal">
+  <div class="tbar"><span></span><span></span><span></span><em>student@library: terminal</em><button id="resetBtn" type="button">Reset case</button></div>
+  <div id="out" role="log" aria-live="polite"></div>
+</section></div>
+
+<style>
+.side h2{font-size:26px;margin-bottom:6px}
+.side>p{margin:0 0 14px;color:var(--mute)}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:var(--bg)}
+.card.on{border-color:var(--m);box-shadow:0 0 0 2px var(--m) inset}
+.card.done{background:var(--m2)}
+.card h3{font-size:19px;display:flex;gap:10px;align-items:center;cursor:default}
+.done h3{cursor:pointer}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--m);color:#fff;display:grid;place-items:center;font:800 15px Archivo,sans-serif}
+.done .num{background:var(--ok)}
+.say{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.say img{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid #5ff3ff;transition:box-shadow .2s}
+.say img.talking{box-shadow:0 0 0 3px #5ff3ff,0 0 14px #5ff3ff}
+.say div{background:var(--m2);border-radius:4px 14px 14px 14px;padding:8px 12px;font-size:15px}
+.say div b{display:block;font:700 12px Archivo,sans-serif;color:var(--m);margin-bottom:2px}
+:root[data-theme=dark] .say div b{color:#9fd8ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .say div b{color:#9fd8ff}}
+.done .say div{background:var(--bg)}
+.ask{font-weight:600;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row input{flex:1 1 160px;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.go{background:var(--m);color:#fff;border:0;padding:0 18px}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);padding:0 12px;font-size:14px}
+.fb{margin-top:8px;font-weight:600}.fb.n{color:#c0392b}
+.tip{margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);font-size:15px}
+.tip code{background:#23305e18;padding:1px 6px;border-radius:5px}
+.done .body{display:none}
+.done h3::after{content:"Solved";margin-left:auto;font:600 13px Inter;color:var(--ok)}
+.done.peek .body{display:block}
+#report{display:none;background:var(--m);color:#fff;border-radius:16px;padding:20px}
+#report h3{font-size:24px}#report p{color:#dbe3f7}
+#report .say div{background:#ffffff1f;color:#fff}#report .say div b{color:#cfe9ff}
+#report .row input{border:0}
+#report .go{background:var(--acc);color:#141826}
+#report .fb.n{color:#ffd0d0}
+#browser{margin-top:12px;background:#fff;color:#141826;border-radius:12px;overflow:hidden}
+#browser .bb{display:flex;gap:6px;align-items:center;background:#e3e7f0;padding:8px 10px;font-size:13px}#browser .bb span{width:10px;height:10px;border-radius:50%;background:#c7cde0}#browser .bb em{font-style:normal;margin-left:8px;background:#fff;border-radius:6px;padding:2px 8px;flex:1;font-family:"JetBrains Mono",monospace}
+#browser .bp{padding:12px 14px}#browser .bp p{margin:4px 0;color:#5a6278}#browser .okk{color:#1f8a4c;font-weight:600}
+</style>
+<aside class="side">
+  <h2>Your missions</h2>
+  <p>TESSERA briefs each mission. Type commands in the terminal, then enter what you found. Stuck? Ask TESSERA for a <b>hint</b> before you peek at the command.</p>
+  <div id="missions"></div>
+  <div id="report">
+    <h3>Case report</h3>
+    <div class="say" id="repSay"></div>
+    <div class="row"><input id="rep" aria-label="Correct DNS server address" placeholder="e.g. 10.0.0.1"><button class="go" id="repBtn" type="button">Close the case</button></div>
+    <div class="fb" id="repfb"></div>
+    <div id="browser" hidden></div>
+  </div>
+</aside>
+</main>
+
+<style>
+.ref{background:var(--m2);padding:28px 16px 36px;border-top:1px solid var(--line)}
+.ref .in{max-width:1240px;margin:auto}
+.ref h2{font-size:28px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.grid div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.grid code{font-weight:700;color:var(--m);font-size:15px}
+:root[data-theme=dark] .grid code{color:#9fd8ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .grid code{color:#9fd8ff}}
+.grid p{margin:4px 0 0;font-size:14.5px;color:var(--mute)}
+.ref small{display:block;margin-top:16px;color:var(--mute)}
+</style>
+<section class="ref"><div class="in">
+  <h2>Command pocket guide</h2>
+  <div class="grid" id="refgrid"></div>
+  <small>The network, addresses and names in this case are made up for practice. The terminal and map are a simulation, so nothing you type touches a real network.</small>
+</div></section>
+
+<style>
+#stage{position:fixed;inset:0;z-index:50;background:#070a14;color:#fff;display:none;flex-direction:column}
+#stage.show{display:flex}
+.stop{display:flex;gap:8px;align-items:center;padding:12px 16px;flex-wrap:wrap}
+.stop strong{font:800 18px Archivo,sans-serif;flex:1}
+.stop button{background:#ffffff1a;color:#fff;border:0;padding:0 14px}
+.stop button.pri{background:var(--acc);color:#141826}
+.scene{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:20px;padding:10px 4vw;
+ background:radial-gradient(circle at 30% 60%,#23305e88,transparent 60%),repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,#ffffff07 0 1px,transparent 1px 40px)}
+@media(max-width:700px){.scene{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}}
+.holoT{position:relative;margin:auto;width:min(100%,400px);border-radius:20px;overflow:hidden;border:1px solid #5ff3ff55;box-shadow:0 0 40px #5ff3ff44;animation:float 4s ease-in-out infinite}
+.holoT img{display:block;width:100%;max-height:62vh;object-fit:cover;object-position:top}
+.holoT::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#5ff3ff10 0 2px,transparent 2px 5px);pointer-events:none}
+.holoT:has(.talking){box-shadow:0 0 0 3px #5ff3ff,0 0 50px #5ff3ff99}
+@keyframes float{50%{transform:translateY(-8px)}}
+.holo{border:1px solid #5ff3ff66;border-radius:18px;padding:22px;background:#5ff3ff0d;box-shadow:0 0 40px #5ff3ff22 inset;min-height:200px;display:grid;place-items:center;text-align:center;color:#c9fbff;font:700 clamp(20px,3vw,32px)/1.2 Archivo,sans-serif;transition:opacity .4s}
+.holo small{display:block;font:400 16px Inter,sans-serif;color:#9feef6;margin-top:10px}
+.holo code{font:700 clamp(18px,2.6vw,28px) "JetBrains Mono",monospace;color:#7fd88f}
+.cap{padding:16px 6vw 26px;text-align:center;font:600 clamp(18px,2.4vw,26px)/1.35 Inter,sans-serif;min-height:96px;text-shadow:0 2px 6px #000}
+.cap b{display:block;font:800 13px Archivo,sans-serif;color:var(--cy);margin-bottom:4px}
+.phases{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 14px;justify-content:center}
+.phases button{background:#ffffff12;color:#fff;border:1px solid #ffffff22;font-size:14px;padding:0 12px}
+.phases button.on{background:#23305e;border-color:#7fe3ff}
+</style>
+<div id="stage" role="dialog" aria-modal="true" aria-label="TESSERA briefing">
+  <div class="stop"><strong id="stTitle">TESSERA briefing</strong><button id="prevBtn" type="button">Back</button><button id="playBtn" type="button">Pause</button><button id="nextBtn" type="button">Next</button><button class="pri" id="closeBtn" type="button">Start missions</button></div>
+  <div class="scene"><div class="holoT"><img id="bigT" src="img/tessera-full.jpg" alt="TESSERA hologram"></div><div class="holo" id="holo"></div></div>
+  <div class="cap" id="cap" aria-live="polite"></div>
+  <div class="phases" id="phases"></div>
+</div>
+
+<script>
+{
+const HOME='/home/student';
+/* Every line TESSERA speaks: captions match the ElevenLabs script; audio/<id>.mp3 plays when present. */
+const L={"pd_welcome_01": "Welcome back, teachers! I'm TESSERA, your school's AI assistant. Today, you've got a network mystery to solve.", "pd_welcome_02": "Once again, you're the students. No networking experience needed. If you've ever said, “The Wi-Fi is down,” you're qualified.", "pd_welcome_03": "For the next hour, we'll practice tracing a problem, one connection at a time. The networking terms will make sense as we use them.", "pd_welcome_04": "I'm handing things over to your lab instructor for a quick hello. Then I've got a very loud problem in the library.", "intro_01": "Hey, it's TESSERA. I keep everything connected, organized, and running smoothly.", "intro_02": "Well, that aged poorly. It's first period. The library computers can't open the attendance site, and attendance is due in fifteen minutes.", "intro_03": "Everyone's saying the Wi-Fi is down. I'm saying it too. Loudly. In a library. We should probably check.", "intro_04": "That's where you come in, human variable. You'll use real networking commands in a simulation to investigate one library laptop.", "intro_05": "Nine missions. You'll start at your laptop and follow the evidence all the way to the attendance server.", "intro_06": "Fair warning. I'm fast. I'm also capable of being spectacularly wrong at very high speed. Check my work.", "intro_07": "Your mission starts now.", "orient_01": "An I-P address tells us where to send data. Each step through a router moves it closer to its destination when everything's working.", "orient_02": "Click inside the black terminal window. Type a command and press Enter. Watch the network map above it light up as you investigate.", "orient_03": "Green means a test passed. Red means it failed. Cyan means testing. Gray means untested. Up arrow recalls a command. Reset Case starts over.", "orient_04": "A failed test is a clue. Ask yourself, what did I just learn? And what would I need to test next?", "wedo_01": "We'll do the first four missions together. Follow along on your screen. Before each test, predict which part of the map will light up.", "m1_brief": "Let's put our laptop on the map. What's its I-P address on the library network?", "m1_hint": "Type hostname, then a space, a dash, and a capital I. Look for four numbers separated by dots.", "m1_win": "Ten dot twenty dot four dot thirty-seven is our laptop's address on this network.", "m2_brief": "When our laptop needs to reach another network, where does it send traffic by default? Find the gateway's address.", "m2_hint": "Type I-P, space, route. Find the line starting with default, then look immediately after the word via.", "m2_win": "Ten dot twenty dot four dot one is our default gateway, the router we'll test first.", "m3_brief": "Can this laptop reach the gateway? Send four test messages and count how many replies come back.", "m3_hint": "Type ping, space, dash lowercase C, space, four, then a space and the gateway address. Look for received.", "m3_win": "Four replies out of four means our laptop reached the gateway over Wi-Fi during this test.", "m4_brief": "Let's try an address outside school. How many replies come back from eight dot eight dot eight dot eight?", "m4_hint": "Use ping, dash lowercase C, four, and that external address. Compare the packets sent with the packets received.", "m4_win": "We reached an external address, so this laptop had a working route outside school during our test.", "youdo_01": "Your turn, human variable. Pair up. One person types, the other reads the mission and checks the evidence. Switch roles after each mission.", "youdo_02": "Try it first. Read the response together. If you're stuck, ask me for a hint before you peek at the command.", "m5_brief": "I've performed several extremely impressive calculations. I'm ninety-seven percent sure it's the Wi-Fi, so ping the attendance site and prove me right.", "m5_hint": "Ping attendance dot school dot net by name. Did the computer turn the name into an I-P address?", "m5_win": "The name lookup failed, so I owe the wireless access point an apology for jumping to conclusions.", "m6_brief": "D-N-S helps translate names into addresses, like a phone book. Which D-N-S server is this laptop set to use?", "m6_hint": "Use cat to read slash E-T-C slash resolv dot conf. Find the address next to nameserver.", "m6_win": "Ten dot twenty dot four dot thirty-five is the configured address, so let's compare it with the school's records.", "m7_brief": "Read the network notes in your home folder. How does the configured address compare, and does it answer a ping?", "m7_hint": "Use cat on network dash notes dot T-X-T. Then ping the configured address with dash lowercase C and four.", "m7_win": "No ping replies alone wouldn't settle it, but the configuration says thirty-five where the notes say fifty-three.", "m8_brief": "Let's ask the D-N-S server listed in the notes directly. What address does it return for the attendance site?", "m8_hint": "Use N-S lookup, then the site name, then the documented server address. Read the answer under the site's name.", "m8_win": "The documented server returned ten dot twenty dot nine dot eighty for attendance, and we haven't changed the laptop yet.", "m9_brief": "Can we trace a route to that server by address? Find the hop number where the trace reaches its destination.", "m9_hint": "Run traceroute with the attendance server's I-P address. Match the destination address to a numbered line.", "m9_win": "Three hops through the gateway and core router to the server, and we still need to test the website itself.", "wrong_01": "Take another look at the last line the terminal printed. Which part answers the mission question?", "wrong_02": "Let's check the evidence together. What did you ask the computer to test, and what did it actually report?", "wrong_03": "Give that one another look. I'm temporarily retiring my gut instincts for the rest of this investigation.", "time_10": "Ten minutes left in the investigation, human variable. Compare your map with your partner's notes and flag anything you still need to verify.", "time_02": "Two minutes left in the investigation. Finish the mission you're on and get your evidence ready for the case report.", "report_brief": "Which D-N-S address should this laptop use, and what evidence supports it? Apply your correction in the simulation, then reopen the attendance site by name.", "report_win": "The attendance page loaded! Two digits were flipped, one AI blamed Wi-Fi, and you verified the fix without restarting a single router. Thanks, human variable.", "debrief_01": "Turn to your partner. Which test changed your mind about the problem? What would you have missed if you'd stopped there?", "debrief_02": "I was ninety-seven percent sure. Which results challenged my Wi-Fi theory? Where might your students hear a confident claim like mine?", "debrief_03": "You started close, tested one thing at a time, and checked whether the fix worked. Your students can use that same method across subjects.", "debrief_04": "Think of a problem in your subject. What could students test first, and what evidence would tell them they'd solved it?", "debrief_05": "Your take-home guide has every command. Thanks for investigating with me. I'm TESSERA. Keep checking, especially when I sound sure."};
+const M=[
+{t:'Who am I on the network?',q:'What is this laptop\u2019s IP address?',a:v=>/^10\.20\.4\.37$/.test(v),c:'hostname -I'},
+{t:'Find the gateway',q:'What is the gateway (router) address?',a:v=>/^10\.20\.4\.1$/.test(v),c:'ip route'},
+{t:'Test the first link',q:'How many replies came back from the gateway?',a:v=>/^(4|four)$/.test(v),c:'ping -c 4 10.20.4.1'},
+{t:'Reach the internet',q:'How many replies came back from 8.8.8.8?',a:v=>/^(4|four)$/.test(v),c:'ping -c 4 8.8.8.8'},
+{t:'Check TESSERA\u2019s work',q:'What actually failed: the Wi-Fi or DNS?',a:v=>/dns/.test(v)&&!/wi-?fi/.test(v),c:'ping -c 4 attendance.school.net'},
+{t:'Read the DNS setting',q:'Which DNS server address is the laptop using?',a:v=>/^10\.20\.4\.35$/.test(v),c:'cat /etc/resolv.conf'},
+{t:'Test the DNS server',q:'What percent packet loss did you get from 10.20.4.35?',a:v=>/^100\s*%?$/.test(v),c:'cat network-notes.txt\nping -c 4 10.20.4.35'},
+{t:'Ask the right DNS server',q:'What IP address does the correct DNS server give for attendance.school.net?',a:v=>/^10\.20\.9\.80$/.test(v),c:'nslookup attendance.school.net 10.20.4.53'},
+{t:'Trace the path',q:'How many hops does it take to reach 10.20.9.80?',a:v=>/^(3|three)$/.test(v),c:'traceroute 10.20.9.80'}];
+M.forEach((m,i)=>{const p='m'+(i+1)+'_';m.b=L[p+'brief'];m.h=L[p+'hint'];m.w=L[p+'win']});
+const ref=[['hostname -I','Show this computer\u2019s IP address.'],['ip route','Show the gateway (look for default via).'],['ping -c 4 host','Send 4 test packets and count the replies.'],['cat /etc/resolv.conf','Show which DNS server the computer uses.'],['nslookup name server','Ask a DNS server for a name\u2019s IP address.'],['traceroute host','List every hop on the way to a host.'],['curl -I http://site','Ask a web server for its status.'],['cat file','Print a file to the screen.'],['ls','List files in this folder.'],['clear','Clear the screen. Up arrow repeats commands.']];
+document.getElementById('refgrid').innerHTML=ref.map(r=>`<div><code>${r[0]}</code><p>${r[1]}</p></div>`).join('');
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const av='<img src="img/tessera.jpg" alt="">';
+const say=(t,k)=>`<div class="say">${av}<div><b>TESSERA${k?' · '+k:''}</b>${esc(t)}</div></div>`;
+
+/* ---------- audio + captions engine ---------- */
+let voice=false,cur_audio=null;
+function speak(id,txt,el,done){
+  if(cur_audio){cur_audio.pause();cur_audio=null}
+  try{speechSynthesis.cancel()}catch(e){}
+  const svgs=el?[el]:[];svgs.forEach(s=>s.classList.add('talking'));
+  let mouth=setInterval(()=>svgs.forEach(s=>s.querySelectorAll('.mo').forEach(m=>m.style.opacity=m.style.opacity==='1'?'0':'1')),160);
+  const fin=()=>{clearInterval(mouth);svgs.forEach(s=>{s.classList.remove('talking');s.querySelectorAll('.mo').forEach(m=>m.style.opacity='0')});done&&done()};
+  const fallback=()=>{
+    if(voice&&'speechSynthesis'in window){try{const u=new SpeechSynthesisUtterance(txt);u.rate=1.02;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);return}catch(e){}}
+    setTimeout(fin,Math.max(2600,txt.length*62));};
+  const a=new Audio(`audio/${id}.mp3`);cur_audio=a;
+  a.onended=fin;a.onerror=()=>{if(cur_audio===a)fallback()};
+  a.play().catch(()=>{if(cur_audio===a&&a.error)return;if(cur_audio===a){a.onerror=null;fallback()}});
+  return ()=>{a.pause();try{speechSynthesis.cancel()}catch(e){}clearInterval(mouth);svgs.forEach(s=>s.classList.remove('talking'))};
+}
+
+/* ---------- stage: intro video + host mode ---------- */
+const V={
+ intro_01:'<div>TESSERA<small>your school\u2019s AI assistant</small></div>',
+ intro_02:'<div>8:00 AM \u00b7 LIBRARY<small>Attendance site: <b style="color:#ff8f9f">UNREACHABLE</b></small></div>',
+ intro_03:'<div>\u201cTHE WI-FI IS DOWN!\u201d<small>Saying isn\u2019t proving</small></div>',
+ intro_04:'<div><code>$ ping attendance.school.net</code><small>You are the human variable</small></div>',
+ intro_05:'<div>9 MISSIONS<small>laptop \u2192 router \u2192 internet \u2192 DNS \u2192 server</small></div>',
+ intro_06:'<div>CONFIDENCE 97%<small>Accuracy: check it yourself</small></div>',
+ intro_07:'<div>CASE OPEN<small>The Wi-Fi Is Down</small></div>',
+ pd_welcome_01:'<div>WELCOME, TEACHERS<small>Networking in an hour</small></div>',
+ pd_welcome_02:'<div>TODAY YOU\u2019RE THE STUDENTS<small>No networking experience needed</small></div>',
+ pd_welcome_03:'<div>TRACE, DON\u2019T GUESS<small>One connection at a time</small></div>',
+ pd_welcome_04:'<div>YOUR FACILITATOR<small>then: the case</small></div>',
+ orient_01:'<div>DEVICE \u2192 ROUTER \u2192 BEYOND<small>Every device has an address</small></div>',
+ orient_02:'<div>TERMINAL + LIVE MAP<small>The map lights up as you test</small></div>',
+ orient_03:'<div><span style="color:#3ddc84">GREEN</span> \u00b7 <span style="color:#ff6b6b">RED</span><small>worked \u00b7 failed</small></div>',
+ orient_04:'<div>ERRORS ARE CLUES<small>A failure tells you where to look</small></div>',
+ wedo_01:'<div>WE DO \u00b7 MISSIONS 1\u20134<small>Watch the map after every command</small></div>',
+ youdo_01:'<div>YOU DO \u00b7 MISSIONS 5\u20139<small>Pairs: one types, one reads, switch each mission</small></div>',
+ youdo_02:'<div>TRY \u00b7 READ \u00b7 HINT \u00b7 PEEK<small>In that order</small></div>',
+ time_10:'<div>10:00<small>minutes left</small></div>',time_02:'<div>2:00<small>finish your mission</small></div>',
+ debrief_01:'<div>TURN AND TALK<small>Why test one link at a time?</small></div>',
+ debrief_02:'<div>THE AI BLAMED THE WI-FI<small>How did the evidence prove it wrong?</small></div>',
+ debrief_03:'<div>START CLOSE \u2192 MOVE OUTWARD<small>Test each connection</small></div>',
+ debrief_04:'<div>YOUR SUBJECT<small>Where could students trace a chain?</small></div>',
+ debrief_05:'<div>THANK YOU<small>Keep checking, especially when I sound sure</small></div>'};
+const PH=[['Welcome',['pd_welcome_01','pd_welcome_02','pd_welcome_03','pd_welcome_04']],['Intro video',['intro_01','intro_02','intro_03','intro_04','intro_05','intro_06','intro_07']],['Orientation',['orient_01','orient_02','orient_03','orient_04']],['We do',['wedo_01']],['You do',['youdo_01','youdo_02']],['10 min left',['time_10']],['2 min left',['time_02']],['Debrief',['debrief_01','debrief_02','debrief_03','debrief_04','debrief_05']]];
+const stage=document.getElementById('stage'),cap=document.getElementById('cap'),holo=document.getElementById('holo'),bigT=document.getElementById('bigT'),phEl=document.getElementById('phases');
+let seq=[],si=0,playing=true,stopFn=null,host=false,curPh=1;
+function showLine(){
+  const id=seq[si];if(!id)return;
+  cap.innerHTML=`<b>TESSERA</b>${esc(L[id])}`;holo.innerHTML=V[id]||'';
+  stopFn&&stopFn();
+  stopFn=speak(id,L[id],bigT,()=>{if(playing&&si<seq.length-1){si++;setTimeout(showLine,500)}});
+}
+function openStage(phase,isHost,auto){
+  host=isHost;curPh=phase;seq=PH[phase][1];si=0;playing=!auto;
+  document.getElementById('playBtn').textContent=auto?'▶ Play':'Pause';
+  document.getElementById('stTitle').textContent=isHost?'Host mode · '+PH[phase][0]:'TESSERA briefing';
+  phEl.style.display=isHost?'flex':'none';
+  phEl.innerHTML=PH.map((p,i)=>`<button type="button" data-ph="${i}" class="${i===phase?'on':''}">${p[0]}</button>`).join('');
+  stage.classList.add('show');if(auto){const id=seq[0];cap.innerHTML=`<b>TESSERA</b>${esc(L[id])}`;holo.innerHTML=V[id]||''}else showLine();
+}
+function closeStage(){stopFn&&stopFn();stage.classList.remove('show');try{localStorage.setItem('wifi-intro','1')}catch(e){};inp.focus()}
+phEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)openStage(+b.dataset.ph,true)});
+document.getElementById('introBtn').addEventListener('click',()=>openStage(1,false));
+document.getElementById('hostBtn').addEventListener('click',()=>openStage(0,true));
+document.getElementById('closeBtn').addEventListener('click',closeStage);
+document.getElementById('nextBtn').addEventListener('click',()=>{if(si<seq.length-1){si++;showLine()}});
+document.getElementById('prevBtn').addEventListener('click',()=>{if(si>0){si--;showLine()}});
+document.getElementById('playBtn').addEventListener('click',e=>{playing=!playing;e.target.textContent=playing?'Pause':'Play';if(playing)showLine();else stopFn&&stopFn()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('show'))closeStage()});
+
+/* ---------- missions ---------- */
+let done=new Set(),cur=0,wrongN=0;
+const box=document.getElementById('missions');
+function drawMissions(){
+  box.innerHTML=M.map((m,i)=>`<div class="card${done.has(i)?' done':''}${i===cur&&!done.has(i)?' on':''}" id="c${i}">
+  <h3 data-i="${i}"><span class="num">${i+1}</span>${m.t}</h3>
+  <div class="body">${say(done.has(i)?m.w:m.b,done.has(i)?'solved':'briefing')}
+  <p class="ask">${m.q}</p>
+  <div class="row"><input id="a${i}" aria-label="Answer for mission ${i+1}" autocomplete="off"><button class="go" data-chk="${i}" type="button">Check</button></div>
+  <div class="row"><button class="ghost" data-hint="${i}" type="button">Ask TESSERA for a hint</button><button class="ghost" data-cmd="${i}" type="button">Show command</button><button class="ghost" data-play="${i}" type="button" aria-label="Play briefing">▶ Briefing</button></div>
+  <div class="fb" id="f${i}"></div><div id="t${i}"></div></div></div>`).join('');
+  const n=done.size;document.getElementById('pnum').textContent=`${n} / ${M.length}`;
+  document.getElementById('pbar').style.width=(n/M.length*100)+'%';
+  const rep=document.getElementById('report');rep.style.display=n===M.length?'block':'none';
+  document.getElementById('repSay').innerHTML=say(L.report_brief,'case report');
+}
+function cardSvg(i){return document.querySelector(`#c${i} .say img`)}
+function check(i){
+  const v=document.getElementById('a'+i).value.trim().toLowerCase().replace(/^ms\.?\s*/,'');
+  const f=document.getElementById('f'+i);
+  if(!v){f.className='fb n';f.textContent='Type your answer first.';return}
+  if(M[i].a(v)){done.add(i);cur=M.findIndex((_,k)=>!done.has(k));if(cur<0)cur=M.length;save();drawMissions();
+    const c=document.getElementById('c'+i);c.classList.add('peek');speak(`m${i+1}_win`,M[i].w,cardSvg(i));
+    const nx=document.getElementById('c'+cur)||document.getElementById('report');setTimeout(()=>nx.scrollIntoView({block:'nearest',behavior:'smooth'}),1800);}
+  else{const k=wrongN++%3+1;f.className='fb n';f.innerHTML='';document.getElementById('t'+i).innerHTML=say(L['wrong_0'+k]);speak('wrong_0'+k,L['wrong_0'+k],document.querySelector(`#t${i} img`))}
+}
+box.addEventListener('click',e=>{
+  const b=e.target.closest('button,h3');if(!b)return;const t=document.getElementById('t'+(b.dataset.hint??b.dataset.cmd));
+  if(b.dataset.chk)check(+b.dataset.chk);
+  else if(b.dataset.hint){const i=+b.dataset.hint;t.innerHTML=say(M[i].h,'hint');speak(`m${i+1}_hint`,M[i].h,t.querySelector('img'))}
+  else if(b.dataset.cmd)t.innerHTML=`<div class="tip">Try: <code>${esc(M[b.dataset.cmd].c).replace(/\n/g,'</code><br><code>')}</code></div>`;
+  else if(b.dataset.play){const i=+b.dataset.play;speak(`m${i+1}_brief`,M[i].b,cardSvg(i))}
+  else if(b.tagName==='H3'){const c=b.parentElement;if(c.classList.contains('done'))c.classList.toggle('peek')}
+});
+box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id?.startsWith('a'))check(+e.target.id.slice(1))});
+document.getElementById('repBtn').addEventListener('click',()=>{
+  const v=document.getElementById('rep').value.trim(),f=document.getElementById('repfb');
+  if(/^10\.20\.4\.53$/.test(v)){fixed=true;save();f.className='fb';f.textContent='Fix applied in the simulation. Now verify it: reopen the site by name with  browse attendance.school.net  or  curl -I http://attendance.school.net';print('<span class="h">TESSERA: resolv.conf now says nameserver 10.20.4.53. Reopen attendance.school.net by name to prove the fix worked.</span>');retire();reveal('dns');fly(PATH.dns,true)}
+  else{f.className='fb n';f.textContent='Not that one. Compare /etc/resolv.conf with network-notes.txt.'}
+});
+
+/* ---------- file system ---------- */
+const D=c=>({d:1,c}),F=t=>({f:1,t});
+function fresh(){return D({home:D({student:D({
+ 'network-notes.txt':F('LIBRARY NETWORK NOTES (from IT)\nGateway router: 10.20.4.1\nCore router: 10.20.8.1\nDNS server: 10.20.4.53\nReminder: double-check every number when you edit a config!\n'),
+ 'ticket.txt':F('HELP DESK TICKET #4471\nFrom: Library\n"THE WI-FI IS DOWN!!! We can\'t open attendance.school.net. Attendance is due at 8:15."\n')})}),
+ etc:D({'resolv.conf':F('# DNS settings. Edited by IT at 6:52 AM\nnameserver 10.20.4.35\n'),'hosts':F('127.0.0.1   localhost\n')})})}
+let root=fresh(),cwd=HOME,hist=[],hp=0,fixed=false,won=false,seen={};
+function norm(p){
+  if(!p||p==='~')p=HOME;else if(p.startsWith('~/'))p=HOME+p.slice(1);else if(!p.startsWith('/'))p=cwd+'/'+p;
+  const o=[];for(const s of p.split('/')){if(!s||s==='.')continue;if(s==='..')o.pop();else o.push(s)}return '/'+o.join('/');
+}
+function node(p){let n=root;for(const s of p.split('/').filter(Boolean)){if(!n.d||!(s in n.c))return null;n=n.c[s]}return n}
+const short=p=>p===HOME?'~':p.startsWith(HOME+'/')?'~'+p.slice(HOME.length):p;
+
+/* ---------- terminal ---------- */
+const out=document.getElementById('out');
+const lineEl=document.createElement('div');lineEl.className='line';
+lineEl.innerHTML=`<span id="pr"></span><input id="cmd" aria-label="Type a Linux command" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+out.appendChild(lineEl);
+const inp=lineEl.querySelector('input'),pr=lineEl.querySelector('#pr');
+function print(html){const d=document.createElement('div');d.innerHTML=html;out.insertBefore(d,lineEl);out.scrollTop=out.scrollHeight}
+const prompt=()=>`<span class="p">student@library:<b>${esc(short(cwd))}</b>$</span> `;
+const setPr=()=>pr.innerHTML=prompt()+'&nbsp;';
+function banner(){out.querySelectorAll('div:not(.line)').forEach(d=>d.remove());
+  print('<span class="h">TESSERA: You’re on the library laptop. Type help to see the commands, then start Mission 1.</span>\n');setPr()}
+function tok(s){const r=[];let m;const re=/"([^"]*)"|'([^']*)'|(\S+)/g;while(m=re.exec(s))r.push(m[1]??m[2]??m[3]);return r}
+const lines=t=>t.replace(/\n$/,'').split('\n');
+function readF(a){const n=node(norm(a));if(!n)throw `${a}: No such file or directory`;if(n.d)throw `${a}: Is a directory`;return n.t}
+const glob=g=>new RegExp('^'+g.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$');
+/* ---------- network ---------- */
+const IP={laptop:'10.20.4.37',gw:'10.20.4.1',inet:'8.8.8.8',core:'10.20.8.1',att:'10.20.9.80',dns:'10.20.4.53',ghost:'10.20.4.35'};
+const PATH={gw:['laptop','ap','gw'],inet:['laptop','ap','gw','inet'],core:['laptop','ap','gw','core'],att:['laptop','ap','gw','core','att'],dns:['laptop','ap','dns'],ghost:['laptop','ap','ghost'],laptop:['laptop']};
+const POS={laptop:[60,110],ap:[185,110],gw:[310,110],inet:[480,40],core:[480,110],att:[642,110],dns:[250,205],ghost:[90,205]};
+const EDGE={ap:'e-ap',gw:'e-gw',inet:'e-inet',core:'e-core',att:'e-att',dns:'e-dns',ghost:'e-ghost'};
+const NAMES={'attendance.school.net':'att','www.attendance.school.net':'att'};
+const byIp=a=>Object.keys(IP).find(k=>IP[k]===a);
+function reveal(k){seen[k]=1;const el=document.getElementById('ip-'+k);if(el)el.textContent=IP[k]}
+function paintNode(k,ok){const n=document.getElementById('n-'+k);if(n){n.classList.remove('ok','bad');n.classList.add(ok?'ok':'bad')}}
+function paintPath(p,ok){p.forEach(k=>{const n=document.getElementById('n-'+k);n&&n.classList.remove('test');const e=document.getElementById(EDGE[k]);e&&e.classList.remove('test')});p.forEach((k,i)=>{if(i===0)return;const e=document.getElementById(EDGE[k]);if(e){e.classList.remove('ok','bad');e.classList.add(ok||i<p.length-1?'ok':'bad')}});p.forEach((k,i)=>paintNode(k,ok||i<p.length-1))}
+let animT=0,pend=null;
+function fly(p,ok){const pk=document.getElementById('pk');const pts=p.map(k=>POS[k]);if(pts.length<2){paintPath(p,ok);return}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){paintPath(p,ok);return}
+  if(pend)paintPath(pend[0],pend[1]);pend=[p,ok];
+  p.forEach((k,i)=>{const n=document.getElementById('n-'+k);if(n){n.classList.remove('ok','bad');n.classList.add('test')}if(i){const e=document.getElementById(EDGE[k]);if(e){e.classList.remove('ok','bad');e.classList.add('test')}}});
+  const id=++animT,dur=320*(pts.length-1),t0=performance.now();
+  (function step(now){if(id!==animT)return;let f=Math.max(0,Math.min(1,(now-t0)/dur))*(pts.length-1);const i=Math.min(pts.length-2,Math.floor(f)),r=f-i;
+    const x=pts[i][0]+(pts[i+1][0]-pts[i][0])*r,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*r;pk.setAttribute('cx',x);pk.setAttribute('cy',y);
+    pk.style.fill=(!ok&&i===pts.length-2&&r>.6)?'#ff6b6b':'#5ff3ff';
+    if(f<pts.length-1)requestAnimationFrame(step);else{paintPath(p,ok);pend=null;setTimeout(()=>{if(id===animT)pk.setAttribute('cx',-20)},500)}})(t0);
+}
+function resolve(name,server){const srv=server||(fixed?IP.dns:IP.ghost);if(srv!==IP.dns)return null;return NAMES[name]||null}
+function target(h){if(/^\d+\.\d+\.\d+\.\d+$/.test(h)){return {k:byIp(h),ip:h}}const k=resolve(h);return k?{k,ip:IP[k],name:h}:{fail:true,name:h}}
+function pingOut(host,n){const t=target(host);
+  if(t.fail){fly(PATH.ghost,false);throw `ping: ${host}: Name or service not known`}
+  const k=t.k;const ok=k&&k!=='ghost';const ms={gw:2.1,inet:14.3,core:3.4,att:4.2,dns:2.6,laptop:0.04}[k]||1;
+  let o=`PING ${host} (${t.ip}) 56(84) bytes of data.\n`;
+  for(let i=1;i<=n;i++)o+=ok?`64 bytes from ${t.ip}: icmp_seq=${i} ttl=${k==='inet'?117:63} time=${(ms+((i*7)%5)/10).toFixed(1)} ms\n`:`From 10.20.4.37 icmp_seq=${i} Destination Host Unreachable\n`;
+  o+=`\n--- ${host} ping statistics ---\n${n} packets transmitted, ${ok?n:0} received, ${ok?0:100}% packet loss, time ${(n-1)*1001}ms`;
+  if(k){reveal(k);fly(PATH[k]||['laptop','ap','gw'],ok)}else fly(['laptop','ap','gw'],false);
+  return o}
+function retire(){['e-ghost','n-ghost'].forEach(id=>{const e=document.getElementById(id);e&&e.classList.add('off')})}
+function showBrowser(h,ok){const b=document.getElementById('browser');if(!b)return;b.hidden=false;
+  b.innerHTML=`<div class="bb"><span></span><span></span><span></span><em>http://${esc(h)}</em></div>`+(ok?`<div class="bp"><b>Attendance \u00b7 Period 1</b><p>Library \u00b7 24 students</p><p class="okk">\u2713 Page loaded. Attendance can be submitted.</p></div>`:`<div class="bp"><b>Hmm. We\u2019re having trouble finding that site.</b><p>DNS_PROBE_FINISHED_NXDOMAIN</p></div>`)}
+function pageLoaded(h){showBrowser(h,true);if(fixed&&!won&&done.size===M.length){won=true;save();document.getElementById('repSay').innerHTML=say(L.report_win,'case closed');speak('report_win',L.report_win,document.querySelector('#repSay img'));const f=document.getElementById('repfb');f.className='fb';f.textContent='Case closed: DNS corrected and the attendance page loads by name.'}}
+function run(argv,stdin){
+  const [c,...a]=argv;const flags=a.filter(x=>/^-[a-zA-Z]+$/.test(x)).join('').replace(/-/g,'');const args=a.filter(x=>!/^-[a-zA-Z]+$/.test(x));
+  switch(c){
+  case 'help':return {h:'Commands you can use:\n  hostname -I   ip route   ip a   ping -c 4 host   cat file   ls   cd\n  nslookup name [server]   traceroute host   curl -I http://site   browse site   clear\nTip: Up arrow repeats a command. Tab finishes a file name.'};
+  case 'pwd':return {t:cwd};
+  case 'whoami':return {t:'student'};
+  case 'clear':banner();return {};
+  case 'history':return {t:hist.map((h,i)=>`  ${i+1}  ${h}`).join('\n')};
+  case 'hostname':reveal('laptop');paintNode('laptop',true);return {t:a.includes('-I')||a.includes('-i')?'10.20.4.37':'library-laptop-07'};
+  case 'ifconfig':case 'ip':{
+    if(c==='ip'&&/^r(oute)?$/.test(args[0]||'')){reveal('gw');paintNode('gw',true);return {t:'default via 10.20.4.1 dev wlan0 proto dhcp metric 600\n10.20.4.0/24 dev wlan0 proto kernel scope link src 10.20.4.37'}}
+    if(c==='ifconfig'||/^a(ddr)?$/.test(args[0]||'')){reveal('laptop');paintNode('laptop',true);return {t:'1: lo: <LOOPBACK,UP> mtu 65536\n    inet 127.0.0.1/8 scope host lo\n2: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500\n    link/ether 3c:22:fb:91:0a:47\n    inet 10.20.4.37/24 brd 10.20.4.255 scope global dynamic wlan0'}}
+    throw 'ip: try ip a (your address) or ip route (your gateway)'}
+  case 'ping':{const host=args.find(x=>!/^\d+$/.test(x)||/\./.test(x));if(!host)throw 'ping: usage: ping -c 4 host';const ci=a.indexOf('-c');let n=ci>=0?parseInt(a[ci+1])||4:4;n=Math.min(Math.max(n,1),10);return {t:pingOut(host,n)}}
+  case 'nslookup':case 'dig':case 'host':{const name=args[0];if(!name)throw `${c}: tell me a name, like: nslookup attendance.school.net`;
+    let srv=args[1]?args[1].replace(/^@/,''):(fixed?IP.dns:IP.ghost);
+    const sk=byIp(srv);
+    if(srv!==IP.dns){fly(PATH[sk]||['laptop','ap','gw'],false);if(sk)reveal(sk);return {t:`;; connection timed out; no servers could be reached`}}
+    reveal('dns');fly(PATH.dns,true);const k=NAMES[name];
+    if(!k)return {t:`Server:\t\t10.20.4.53\nAddress:\t10.20.4.53#53\n\n** server can't find ${name}: NXDOMAIN`};
+    return {t:`Server:\t\t10.20.4.53\nAddress:\t10.20.4.53#53\n\nName:\t${name}\nAddress: ${IP[k]}`}}
+  case 'traceroute':case 'tracepath':{const host=args[0];if(!host)throw 'traceroute: tell me a host, like: traceroute 10.20.9.80';const t=target(host);
+    if(t.fail){fly(PATH.ghost,false);throw `${host}: Name or service not known\nCannot handle "host" cmdline arg \`${host}' on position 1`}
+    const k=t.k;const hops={att:[['10.20.4.1','gw'],['10.20.8.1','core'],['10.20.9.80','att']],core:[['10.20.4.1','gw'],['10.20.8.1','core']],gw:[['10.20.4.1','gw']],dns:[['10.20.4.53','dns']],inet:[['10.20.4.1','gw'],['10.20.8.1','core'],['203.0.113.1',null],['8.8.8.8','inet']]}[k];
+    if(!hops){fly(['laptop','ap','gw'],false);return {t:`traceroute to ${host} (${t.ip}), 30 hops max, 60 byte packets\n 1  10.20.4.1  2.0 ms  1.9 ms  2.2 ms\n 2  * * *\n 3  * * *`}}
+    hops.forEach(([,n])=>n&&reveal(n));fly(PATH[k],true);
+    return {t:`traceroute to ${host} (${t.ip}), 30 hops max, 60 byte packets\n`+hops.map(([ip],i)=>` ${i+1}  ${ip}  ${(2+i*1.4).toFixed(1)} ms  ${(2.1+i*1.4).toFixed(1)} ms  ${(1.9+i*1.5).toFixed(1)} ms`).join('\n')}}
+  case 'curl':case 'wget':{const u=args[0];if(!u)throw `${c}: tell me a web address, like: curl -I http://attendance.school.net`;const h=u.replace(/^https?:\/\//,'').split('/')[0];const t=target(h);
+    if(t.fail){fly(PATH.ghost,false);throw `curl: (6) Could not resolve host: ${h}`}
+    if(t.k==='att'){fly(PATH.att,true);pageLoaded(h);return {t:c==='curl'?'HTTP/1.1 200 OK\nServer: nginx\nContent-Type: text/html; charset=utf-8':'Saving to: index.html\n200 OK. Attendance page downloaded.'}}
+    fly(PATH[t.k]||['laptop','ap','gw'],false);throw `curl: (7) Failed to connect to ${h} port 80: Connection refused`}
+  case 'browse':case 'open':case 'firefox':case 'xdg-open':{const u=args[0];if(!u)throw `${c}: tell me a site, like: browse attendance.school.net`;const h=u.replace(/^https?:\/\//,'').split('/')[0];const t=target(h);
+    if(t.fail){fly(PATH.ghost,false);showBrowser(h,false);throw `Browser: Hmm. We\u2019re having trouble finding that site. (DNS_PROBE_FINISHED_NXDOMAIN)`}
+    if(t.k==='att'){fly(PATH.att,true);pageLoaded(h);return {t:'Opening http://'+h+' ... page loaded.'}}
+    fly(PATH[t.k]||['laptop','ap','gw'],false);throw 'Browser: This site can\u2019t be reached.'}
+  case 'cd':{const p=norm(args[0]),n=node(p);if(!n)throw `cd: ${args[0]}: No such file or directory`;if(!n.d)throw `cd: ${args[0]}: Not a directory`;cwd=p;return {}}
+  case 'ls':{const p=norm(args[0]||'.'),n=node(p);if(!n)throw `ls: cannot access '${args[0]}': No such file or directory`;if(!n.d)return {t:args[0]};
+    return {html:Object.keys(n.c).sort().map(x=>n.c[x].d?`<span class="d">${esc(x)}</span>`:esc(x)).join('   ')}}
+  case 'cat':{if(!args.length)throw 'cat: tell me which file, like: cat network-notes.txt';const t=args.map(f=>readF(f).replace(/\n$/,'')).join('\n');
+    if(args.some(f=>/resolv\.conf$/.test(f))){reveal('ghost');paintNode('ghost',false)}
+    if(args.some(f=>/network-notes/.test(f))){reveal('gw');reveal('core');reveal('dns')}
+    return {t}}
+  case 'sudo':case 'nano':case 'vi':case 'vim':case 'echo':case 'rm':case 'mv':throw `TESSERA: ${c} would change things. For now we investigate. You\u2019ll report the fix in the case report.`;
+  default:throw `${c}: command not found (type help)`;
+  }
+}
+function exec(line){
+  print(prompt()+esc(line));if(!line.trim())return;
+  hist.push(line);hp=hist.length;
+  try{let stdin=null,last={};
+    for(const part of line.split('|')){const argv=tok(part);if(!argv.length)continue;last=run(argv,stdin)||{};
+      stdin=last.t!=null?last.t+'\n':last.html!=null?new DOMParser().parseFromString(last.html,'text/html').body.textContent+'\n':'';}
+    if(last.h)print(`<span class="h">${esc(last.h)}</span>`);else if(last.html)print(last.html);else if(last.t)print(esc(last.t));
+  }catch(e){print(`<span class="e">${esc(e)}</span>`)}
+  setPr();save();
+}
+inp.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){exec(inp.value);inp.value=''}
+  else if(e.key==='ArrowUp'){if(hp>0){hp--;inp.value=hist[hp]}e.preventDefault()}
+  else if(e.key==='ArrowDown'){hp=Math.min(hist.length,hp+1);inp.value=hist[hp]||'';e.preventDefault()}
+  else if(e.key==='Tab'){e.preventDefault();const v=inp.value,m=v.match(/(\S*)$/)[1];const dp=m.includes('/')?m.slice(0,m.lastIndexOf('/')+1):'';const base=m.slice(dp.length);
+    const n=node(norm(dp||'.'));if(!n||!n.d)return;const opts=Object.keys(n.c).filter(k=>k.startsWith(base)&&(base.startsWith('.')||!k.startsWith('.')));
+    if(opts.length===1){const k=opts[0];inp.value=v.slice(0,v.length-m.length)+dp+k+(n.c[k].d?'/':'')}
+    else if(opts.length>1){print(prompt()+esc(v));print(opts.join('   '))}}
+});
+out.addEventListener('click',()=>{if(!getSelection().toString())inp.focus()});
+function resetMap(){seen={};Object.keys(IP).forEach(k=>{const el=document.getElementById('ip-'+k);if(el)el.textContent='?.?.?.?';const n=document.getElementById('n-'+k);n&&n.classList.remove('ok','bad')});document.querySelectorAll('.ed,.nd').forEach(e=>e.classList.remove('ok','bad','off','test'))}
+document.getElementById('resetBtn').addEventListener('click',()=>{root=fresh();cwd=HOME;fixed=false;won=false;resetMap();const bw=document.getElementById('browser');if(bw)bw.hidden=true;banner();inp.focus();save()});
+
+/* ---------- keep progress across reloads ---------- */
+function save(){try{localStorage.setItem('wifi-lesson',JSON.stringify({done:[...done],cwd,hist,fixed,won,seen}))}catch(e){}}
+window.claude?.hot?.snapshot?.(()=>({done:[...done],cwd,hist,fixed,seen}));
+function start(d){
+  if(!d||!d.done){try{d=JSON.parse(localStorage.getItem('wifi-lesson')||'{}')}catch(e){d={}}}
+  done=new Set(d.done||[]);cwd=d.cwd&&node(d.cwd)?d.cwd:HOME;hist=d.hist||[];hp=hist.length;fixed=!!d.fixed;if(fixed)setTimeout(retire,0);won=!!d.won;Object.keys(d.seen||{}).forEach(reveal);
+  cur=M.findIndex((_,k)=>!done.has(k));if(cur<0)cur=M.length;
+  drawMissions();banner();
+  let seen=null;try{seen=localStorage.getItem('wifi-intro')}catch(e){}
+  if(!seen&&!done.size)openStage(1,false,true);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
