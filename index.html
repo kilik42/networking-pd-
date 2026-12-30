@@ -40,6 +40,24 @@ header p{margin:8px 0 0;max-width:62ch;color:#dbe3f7}
 .prog b{font:800 34px Archivo,sans-serif}
 .bar{height:10px;background:#ffffff33;border-radius:9px;overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+/* header stays fixed; it shrinks to a slim bar once you scroll */
+html{scroll-padding:96px 0 72px}
+body{padding-top:var(--hh,240px);padding-bottom:60px}
+header{position:fixed;top:0;left:0;right:0;z-index:20;transition:padding .2s}
+header.slim{padding:8px 16px;box-shadow:0 4px 16px #0005}
+header.slim .in{flex-wrap:nowrap;gap:12px 24px}
+header.slim .brand{flex:1 1 auto;gap:12px}
+header.slim .brand>div{display:flex;align-items:center;gap:8px 18px;flex:1}
+header.slim .brand img{width:52px;height:52px;border-width:2px}
+header.slim h1{font-size:24px;white-space:nowrap}
+header.slim p{display:none}
+header.slim .hbtn{margin-top:0;flex-wrap:nowrap}
+header.slim .hbtn button{white-space:nowrap}
+header.slim .prog{flex:0 0 200px;font-size:14px}
+header.slim .prog b{font-size:22px}
+header.slim .bar{margin-top:4px;height:8px}
+@media(max-width:900px){header.slim .prog{flex:0 0 96px;min-width:0;font-size:12px}header.slim .prog b{display:block;line-height:1.1}}
+@media(max-width:700px){header.slim .hbtn{display:none}header.slim h1{font-size:20px}}
 </style>
 <header><div class="in">
   <div class="brand">
@@ -56,7 +74,7 @@ header p{margin:8px 0 0;max-width:62ch;color:#dbe3f7}
 <style>
 main{max-width:1240px;margin:auto;padding:22px 16px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-.lc{position:sticky;top:12px;display:grid;gap:12px}
+.lc{position:sticky;top:80px;display:grid;gap:12px}
 .term{background:var(--term);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #0003}
 .map{background:var(--term);border-radius:16px;padding:10px 12px 6px;box-shadow:0 10px 30px #0003}
 .map h3{color:#c7cde0;font:600 13px Inter,sans-serif;margin:0 0 2px;display:flex;justify-content:space-between}
@@ -68,6 +86,8 @@ main{max-width:1240px;margin:auto;padding:22px 16px;display:grid;grid-template-c
 .ed{stroke:#3a4670;stroke-width:3;transition:stroke .3s}.ed.ok{stroke:#3ddc84}.ed.bad{stroke:#ff6b6b}.ed.ghost{stroke-dasharray:6 6}.ed.off{opacity:.2}.nd.off{opacity:.35}.ed.test{stroke:#5ff3ff}.nd.test rect{stroke:#5ff3ff}
 #pk{fill:#5ff3ff;filter:drop-shadow(0 0 6px #5ff3ff)}
 @media(max-width:900px){.lc{position:static}}
+@media(min-width:901px){.term #out{height:clamp(150px,min(42vh,100vh - 492px),380px)}}
+@media(min-width:901px) and (max-height:642px){.map svg{max-height:max(150px,calc(100vh - 402px))}}
 .tbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#161b2c;color:#c7cde0;font-size:13px}
 .tbar span{width:12px;height:12px;border-radius:50%;background:#e0615a}.tbar span+span{background:#e8b84a}.tbar span+span+span{background:#5fbf6a}
 .tbar em{font-style:normal;margin-left:8px;flex:1}
@@ -159,11 +179,27 @@ main{max-width:1240px;margin:auto;padding:22px 16px;display:grid;grid-template-c
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .grid code{color:#9fd8ff}}
 .grid p{margin:4px 0 0;font-size:14.5px;color:var(--mute)}
 .ref small{display:block;margin-top:16px;color:var(--mute)}
+/* pocket guide stays fixed at the bottom: one row of commands, opens for details */
+.ref{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:6px 16px;box-shadow:0 -4px 16px #0003}
+.ref .in{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1500px}
+.ref h2{font-size:14px;margin:0;white-space:nowrap}
+#refrow{display:flex;gap:4px;flex:1 1 0;overflow-x:auto;scrollbar-width:none}
+#refrow code{flex:none;font-weight:700;font-size:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 6px;white-space:nowrap}
+#refBtn{min-height:36px;padding:0 12px;background:var(--m);color:#fff;border:0;font-size:13px;white-space:nowrap}
+#refmore{flex:1 0 100%;max-height:calc(100vh - 160px);overflow-y:auto;padding:4px 0 10px}
+#refmore[hidden]{display:none}
+.ref.open #refrow{visibility:hidden}
+.ref.open h2{font-size:20px}
+@media(max-width:700px){.ref h2{display:none}.ref.open h2{display:block}.ref.open #refrow{display:none}.ref.open .in{justify-content:space-between}}
 </style>
-<section class="ref"><div class="in">
+<section class="ref" id="ref" aria-label="Command pocket guide"><div class="in">
   <h2>Command pocket guide</h2>
+  <div id="refrow"></div>
+  <button id="refBtn" type="button" aria-expanded="false" aria-controls="refmore">Details</button>
+  <div id="refmore" hidden>
   <div class="grid" id="refgrid"></div>
   <small>The network, addresses and names in this case are made up for practice. The terminal and map are a simulation, so nothing you type touches a real network.</small>
+  </div>
 </div></section>
 
 <style>
@@ -198,6 +234,14 @@ main{max-width:1240px;margin:auto;padding:22px 16px;display:grid;grid-template-c
 </div>
 
 <script>
+/* fixed header: reserve its full height, slim it down after scrolling */
+{
+const hd=document.querySelector('header');
+const fit=()=>{const slim=hd.classList.contains('slim');hd.style.transition='none';hd.classList.remove('slim');document.body.style.setProperty('--hh',hd.offsetHeight+'px');hd.classList.toggle('slim',slim);hd.offsetHeight;hd.style.transition=''};
+const onScroll=()=>hd.classList.toggle('slim',scrollY>40);
+fit();onScroll();addEventListener('resize',fit);addEventListener('scroll',onScroll,{passive:true});
+document.fonts&&document.fonts.ready.then(fit);
+}
 {
 const HOME='/home/student';
 /* Every line TESSERA speaks: captions match the ElevenLabs script; audio/<id>.mp3 plays when present. */
@@ -214,6 +258,11 @@ const M=[
 {t:'Trace the path',q:'How many hops does it take to reach 10.20.9.80?',a:v=>/^(3|three)$/.test(v),c:'traceroute 10.20.9.80'}];
 M.forEach((m,i)=>{const p='m'+(i+1)+'_';m.b=L[p+'brief'];m.h=L[p+'hint'];m.w=L[p+'win']});
 const ref=[['hostname -I','Show this computer\u2019s IP address.'],['ip route','Show the gateway (look for default via).'],['ping -c 4 host','Send 4 test packets and count the replies.'],['cat /etc/resolv.conf','Show which DNS server the computer uses.'],['nslookup name server','Ask a DNS server for a name\u2019s IP address.'],['traceroute host','List every hop on the way to a host.'],['curl -I http://site','Ask a web server for its status.'],['cat file','Print a file to the screen.'],['ls','List files in this folder.'],['clear','Clear the screen. Up arrow repeats commands.']];
+document.getElementById('refrow').innerHTML=ref.map(r=>`<code title="${r[1]}">${r[0]}</code>`).join('');
+const refBox=document.getElementById('ref'),refBtn=document.getElementById('refBtn');
+function openRef(o){refBox.classList.toggle('open',o);document.getElementById('refmore').hidden=!o;refBtn.textContent=o?'Close':'Details';refBtn.setAttribute('aria-expanded',o)}
+refBtn.addEventListener('click',()=>openRef(!refBox.classList.contains('open')));
+addEventListener('keydown',e=>{if(e.key==='Escape')openRef(false)});
 document.getElementById('refgrid').innerHTML=ref.map(r=>`<div><code>${r[0]}</code><p>${r[1]}</p></div>`).join('');
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
